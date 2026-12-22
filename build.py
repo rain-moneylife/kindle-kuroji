@@ -27,6 +27,8 @@ for r in csv.reader(io.StringIO(b_)):
     if len(r) >= 2 and r[0].strip():
         info.setdefault(r[0].strip(), []).append(r[1].strip())
 g = lambda k: info.get(k, [''])[0]
+import re
+updated = re.sub(r'[（(].*?[）)]', '', g('最終更新日時')).strip()  # カッコ内（出典など）は表示しない
 
 # 購入シミュレーション（もらったptを次の本に使う）
 bal = cash = 0
@@ -74,7 +76,7 @@ h2{{background:#1F2F5C;color:#fff;font-size:18px;font-weight:900;text-align:cent
 <p class="pr">※このページはアフィリエイト広告（Amazonアソシエイト）を利用しています</p>
 <span class="tag">{e(g('対象の週'))}</span>
 <h1>Kindle本を買うだけで<br><b>ポイント黒字</b>📚</h1>
-<p class="up">リスト更新：{e(g('最終更新日時'))}｜ページ更新：{built}</p>
+<p class="up">リスト更新：{e(updated)}｜ページ更新：{built}</p>
 <div class="sum"><div>最新リスト<b>{n}冊</b></div><div>黒字見込み<b>約{gain:,}pt</b></div><div>手出し<b>{cash:,}円</b></div></div>
 <a class="btn" href="{ENTRY}" target="_blank" rel="noopener sponsored">① まとめ買いキャンペーンにエントリー<small>Kindle本 冬の読書応援まとめ買いキャンペーン（毎週必要）</small></a>
 <a class="btn b2" href="{ENTRY2}" target="_blank" rel="noopener sponsored">② Kindleポイントクラブにエントリー<small>Kindleポイントクラブ Beta（①と②の両方エントリーしてね）</small></a>
