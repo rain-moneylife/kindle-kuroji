@@ -1,0 +1,24 @@
+name: update-kindle-list
+on:
+  schedule:
+    - cron: '7 * * * *'   # 毎時7分（日本時間でも毎時）に更新
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py
+        env:
+          LIST_CSV_URL: ${{ secrets.LIST_CSV_URL }}
+          INFO_CSV_URL: ${{ secrets.INFO_CSV_URL }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
