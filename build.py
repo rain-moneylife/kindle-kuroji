@@ -12,14 +12,18 @@ def num(s):
     try: return int(float(str(s).replace(',', '').replace('円', '').replace('pt', '').strip()))
     except: return 0
 
-rows = list(csv.reader(io.StringIO(load('LIST_CSV_URL', 'LIST_CSV_FILE'))))
+a = load('LIST_CSV_URL', 'LIST_CSV_FILE'); b_ = load('INFO_CSV_URL', 'INFO_CSV_FILE')
+# どちらのシークレットにどちらのリンクを入れても動くように、見出しで見分ける
+if '購入順' not in a.splitlines()[0] and '購入順' in b_.splitlines()[0]:
+    a, b_ = b_, a
+rows = list(csv.reader(io.StringIO(a)))
 books = []
 for r in rows[1:]:
     if len(r) < 6 or not r[1].strip(): continue
     books.append(dict(no=r[0].strip(), title=r[1].strip(), price=num(r[2]), pt=num(r[3]), rate=r[4].strip(), url=r[5].strip()))
 
 info = {}
-for r in csv.reader(io.StringIO(load('INFO_CSV_URL', 'INFO_CSV_FILE'))):
+for r in csv.reader(io.StringIO(b_)):
     if len(r) >= 2 and r[0].strip():
         info.setdefault(r[0].strip(), []).append(r[1].strip())
 g = lambda k: info.get(k, [''])[0]
