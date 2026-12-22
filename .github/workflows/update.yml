@@ -1,7 +1,7 @@
 name: update-kindle-list
 on:
   schedule:
-    - cron: '7 * * * *'   # 毎時7分（日本時間でも毎時）に更新
+    - cron: '0,20,40 * * * *'   # 毎時00分・20分・40分に更新
   workflow_dispatch:
   push:
     branches: [main]
