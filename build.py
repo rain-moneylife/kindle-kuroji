@@ -1,6 +1,6 @@
 """Googleスプレッドシート（ウェブに公開したCSV）を読んで index.html を作る。
 環境変数 LIST_CSV_URL / INFO_CSV_URL にCSVのURL。ローカルテスト時は LIST_CSV_FILE / INFO_CSV_FILE も可。"""
-import csv, io, os, html, urllib.request, datetime
+import csv, io, os, html, urllib.request, datetime, re
 
 def load(url_env, file_env):
     if os.environ.get(file_env):
@@ -20,7 +20,8 @@ rows = list(csv.reader(io.StringIO(a)))
 books = []
 for r in rows[1:]:
     if len(r) < 6 or not r[1].strip(): continue
-    books.append(dict(no=r[0].strip(), title=r[1].strip(), price=num(r[2]), pt=num(r[3]), rate=r[4].strip(), url=r[5].strip()))
+    books.append(dict(no=r[0].strip(), title=r[1].strip(), price=num(r[2]), pt=num(r[3]), rate=r[4].strip(), url=r[5].strip(),
+                      base=num(r[6]) if len(r) > 6 and num(r[6]) else num(r[2])))  # G列：クーポン前の価格（なければC列）
 
 info = {}
 for r in csv.reader(io.StringIO(b_)):
@@ -36,7 +37,14 @@ for b in books:
     use = min(bal, b['price']); b['cash'] = b['price'] - use; bal += b['pt'] - use; cash += b['cash']
 total = sum(b['price'] for b in books); pts = sum(b['pt'] for b in books)
 n = len(books); rate = 15 if n >= 12 else 10 if n >= 8 else 5 if n >= 4 else 0
-bonus = total * rate // 100; gain = pts + bonus - total
+# まとめ買いの上乗せは、クーポンを使う前の価格で付与される
+base_total = sum(b['base'] for b in books)
+bonus = base_total * rate // 100; gain = pts + bonus - total
+# G列がなく、シートの黒字見込みに金額があればそちらを使う（MUSEがクーポン前で計算した値）
+if base_total == total:
+    m = re.search(r'([+＋\-−]?\s*[\d,]+)\s*円分', g('黒字見込み'))
+    if m:
+        gain = num(m.group(1).replace('＋', '+').replace('−', '-').replace(' ', ''))
 e = html.escape
 ENTRY = 'https://link.amazon/A07n4EmP5'
 ENTRY2 = 'https://link.amazon/A0ap7PkXZ'
@@ -91,7 +99,7 @@ h2{{background:#1F2F5C;color:#fff;font-size:18px;font-weight:900;text-align:cent
 <h2>最新の購入リスト</h2>{cards}
 <p style="font-size:12px;margin-top:6px">※「手出し」は、もらったポイントを順番に使った場合の目安です</p>
 <h2>購入前に確認してね</h2><ul class="nt">{notes}<li>本のページに「期間限定キャンペーン」の表示があるか確認してね</li></ul>
-<p class="src">黒字見込みはリストの価格・ポイントと、まとめ買い{rate}%から計算した目安です。<br>Amazonのアソシエイトとして、れいん（@rain.moneylife）は適格販売により収入を得ています。</p>
+<p class="src">黒字見込みはリストの価格・ポイントと、まとめ買い{rate}%（クーポンを使う前の価格で計算）から出した目安です。<br>Amazonのアソシエイトとして、れいん（@rain.moneylife）は適格販売により収入を得ています。</p>
 </div></body></html>'''
 os.makedirs('site', exist_ok=True)
 open('site/index.html', 'w', encoding='utf-8').write(page)
