@@ -48,7 +48,14 @@ for i, b in enumerate(books, 1):
 <div class="no">{i:02d}</div><div class="bd"><div class="tt">{e(b['title'])}</div>
 <div class="mt"><span>{b['price']:,}円</span><span class="ar">→</span><span class="pt">{b['pt']:,}pt</span><span class="rt">{e(b['rate'])}</span></div>
 <div class="cs">手出し <b class="{'z' if b['cash']==0 else ''}">{b['cash']:,}円</b></div></div><div class="go">買う</div></a>'''
-notes = ''.join(f'<li>{e(x)}</li>' for x in info.get('注記', []))
+# シートの注記には出典や作業メモが入るので、サイトには決まった文だけを出す
+raw = ' '.join(info.get('注記', []))
+fixed = ['価格・ポイントは変わることがあるので、買う直前に本のページで「〇〇pt」を確認してね',
+         'エントリーしてから購入してね（まとめ買いキャンペーンは毎週エントリーが必要）']
+if 'クーポン' in raw:
+    fixed.append('このリストの価格はクーポンが出る前提です。クーポンが出ない人は黒字が少なくなります')
+fixed.append('Kindle版を購入してね（Kindle Unlimitedの読み放題は対象外）')
+notes = ''.join(f'<li>{e(x)}</li>' for x in fixed)
 
 page = f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kindle黒字本リスト｜れいん</title><meta name="robots" content="noindex">
