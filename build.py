@@ -64,6 +64,10 @@ if 'クーポン' in raw:
     fixed.append('このリストの価格はクーポンが出る前提です。クーポンが出ない人は黒字が少なくなります')
 fixed.append('Kindle版を購入してね（Kindle Unlimitedの読み放題は対象外）')
 notes = ''.join(f'<li>{e(x)}</li>' for x in fixed)
+no_profit = gain <= 0 or '黒字になりません' in g('黒字見込み')
+gain_txt = '今はなし' if no_profit else f'約{gain:,}pt'
+if no_profit:
+    cards = '<div class="stop">😢 今は黒字になるリストがありません<br><small>高還元の本の還元が終わりました。新しい黒字リストが見つかると、このページが自動で更新されます。少し時間をおいて、また見に来てね</small></div>'
 
 page = f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kindle黒字本リスト｜れいん</title><meta name="robots" content="noindex">
@@ -86,13 +90,14 @@ h2{{background:#1F2F5C;color:#fff;font-size:18px;font-weight:900;text-align:cent
 .mt{{font-size:14px;font-weight:700}}.ar{{margin:0 4px}}.pt{{color:#E53935}}.rt{{margin-left:6px;background:#E9F4FD;border-radius:8px;padding:0 6px;font-size:12px}}
 .cs{{font-size:12px}}.cs b{{color:#E53935}}.cs b.z{{color:#2E7D32}}
 .go{{background:#FFD83D;font-weight:900;border-radius:10px;padding:8px 10px;font-size:14px;white-space:nowrap}}
+.stop{{background:#fff;border:4px solid #E53935;border-radius:16px;padding:18px;text-align:center;font-weight:900;font-size:18px;color:#E53935}}.stop small{{display:block;color:#1F2F5C;font-size:13px;font-weight:700;margin-top:8px}}
 .nt{{background:#fff;border-radius:14px;padding:12px 12px 12px 28px;font-size:13px}}.src{{font-size:11px;margin-top:16px;opacity:.8}}
 </style></head><body><div class="w">
 <p class="pr">※このページはアフィリエイト広告（Amazonアソシエイト）を利用しています</p>
 <span class="tag">{e(g('対象の週'))}</span>
 <h1>Kindle本を買うだけで<br><b>ポイント黒字</b>📚</h1>
 <p class="up">リスト更新：{e(updated)}｜ページ更新：{built}</p>
-<div class="sum"><div>最新リスト<b>{n}冊</b></div><div>黒字見込み<b>約{gain:,}pt</b></div><div>手出し<b>{cash:,}円</b></div></div>
+<div class="sum"><div>最新リスト<b>{n}冊</b></div><div>黒字見込み<b>{gain_txt}</b></div><div>手出し<b>{'-' if no_profit else f'{cash:,}円'}</b></div></div>
 <a class="btn" href="{ENTRY}" target="_blank" rel="noopener sponsored">① まとめ買いキャンペーンにエントリー<small>Kindle本 冬の読書応援まとめ買いキャンペーン（毎週必要）</small></a>
 <a class="btn b2" href="{ENTRY2}" target="_blank" rel="noopener sponsored">② Kindleポイントクラブにエントリー<small>Kindleポイントクラブ Beta（①と②の両方エントリーしてね）</small></a>
 <h2>やり方</h2><ol class="steps"><li>上の①②のボタンからエントリー</li><li>リストの本を上から順に1冊ずつ購入</li><li>購入画面で「ポイントを利用する」にチェック</li><li>もらったポイントで次の本へ。{n}冊買ったら完了🎉</li></ol>
