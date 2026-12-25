@@ -20,6 +20,7 @@ rows = list(csv.reader(io.StringIO(a)))
 books = []
 for r in rows[1:]:
     if len(r) < 6 or not r[1].strip(): continue
+    if any(w in r[1] for w in ('成人向け', 'R18', 'R-18')): continue  # 成人向けの本はサイトに出さない
     books.append(dict(no=r[0].strip(), title=r[1].strip(), price=num(r[2]), pt=num(r[3]), rate=r[4].strip(), url=r[5].strip(),
                       base=num(r[6]) if len(r) > 6 and num(r[6]) else num(r[2])))  # G列：クーポン前の価格（なければC列）
 
