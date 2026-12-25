@@ -17,10 +17,13 @@ a = load('LIST_CSV_URL', 'LIST_CSV_FILE'); b_ = load('INFO_CSV_URL', 'INFO_CSV_F
 if '購入順' not in a.splitlines()[0] and '購入順' in b_.splitlines()[0]:
     a, b_ = b_, a
 rows = list(csv.reader(io.StringIO(a)))
+has_g = len(rows[0]) > 6 and 'クーポン' in rows[0][6]
+skipped = 0
 books = []
 for r in rows[1:]:
     if len(r) < 6 or not r[1].strip(): continue
-    if any(w in r[1] for w in ('成人向け', 'R18', 'R-18')): continue  # 成人向けの本はサイトに出さない
+    if any(w in r[1] for w in ('成人向け', 'R18', 'R-18')):  # 成人向けの本はサイトに出さない
+        skipped += 1; continue
     books.append(dict(no=r[0].strip(), title=r[1].strip(), price=num(r[2]), pt=num(r[3]), rate=r[4].strip(), url=r[5].strip(),
                       base=num(r[6]) if len(r) > 6 and num(r[6]) else num(r[2])))  # G列：クーポン前の価格（なければC列）
 
@@ -42,7 +45,7 @@ n = len(books); rate = 15 if n >= 12 else 10 if n >= 8 else 5 if n >= 4 else 0
 base_total = sum(b['base'] for b in books)
 bonus = base_total * rate // 100; gain = pts + bonus - total
 # G列がなく、シートの黒字見込みに金額があればそちらを使う（MUSEがクーポン前で計算した値）
-if base_total == total:
+if not has_g and not skipped:
     m = re.search(r'([+＋\-−]?\s*[\d,]+)\s*円分', g('黒字見込み'))
     if m:
         gain = num(m.group(1).replace('＋', '+').replace('−', '-').replace(' ', ''))
