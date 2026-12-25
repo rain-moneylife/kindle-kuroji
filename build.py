@@ -96,7 +96,7 @@ h2{{background:#1F2F5C;color:#fff;font-size:18px;font-weight:900;text-align:cent
 <p class="pr">※このページはアフィリエイト広告（Amazonアソシエイト）を利用しています</p>
 <span class="tag">{e(g('対象の週'))}</span>
 <h1>Kindle本を買うだけで<br><b>ポイント黒字</b>📚</h1>
-<p class="up">リスト更新：{e(updated)}｜ページ更新：{built}</p>
+<p class="up">リスト更新：{e(updated)}｜最終確認：{built}</p>
 <div class="sum"><div>最新リスト<b>{n}冊</b></div><div>黒字見込み<b>{gain_txt}</b></div><div>手出し<b>{'-' if no_profit else f'{cash:,}円'}</b></div></div>
 <a class="btn" href="{ENTRY}" target="_blank" rel="noopener sponsored">① まとめ買いキャンペーンにエントリー<small>Kindle本 冬の読書応援まとめ買いキャンペーン（毎週必要）</small></a>
 <a class="btn b2" href="{ENTRY2}" target="_blank" rel="noopener sponsored">② Kindleポイントクラブにエントリー<small>Kindleポイントクラブ Beta（①と②の両方エントリーしてね）</small></a>
